@@ -1,0 +1,36 @@
+name: ServiceNow DevOps Change Demo
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build_and_test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Run sample build & test
+        run: echo "Build and unit tests passed successfully!"
+
+  request_change_approval:
+    needs: build_and_test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create ServiceNow Change Request
+        uses: ServiceNow/servicenow-devops-change@v6.1.0
+        with:
+          devops-integration-user-name: ${{ secrets.SN_DEVOPS_USER }}
+          devops-integration-user-password: ${{ secrets.SN_DEVOPS_PASSWORD }}
+          instance-url: ${{ secrets.SN_INSTANCE_URL }}
+          tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID }}
+          context-github: ${{ toJSON(github) }}
+          job-name: 'Deploy to Production'
+          change-request: '{"short_description": "Automated POC Change from GitHub Actions", "description": "Triggered automatically via GitHub Actions CI/CD pipeline."}'
+
+  deploy_to_prod:
+    needs: request_change_approval
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy application
+        run: echo "Change approved! Deploying to production..."
