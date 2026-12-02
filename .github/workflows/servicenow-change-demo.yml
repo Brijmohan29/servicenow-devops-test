@@ -25,8 +25,8 @@ jobs:
           instance-url: ${{ secrets.SN_INSTANCE_URL }}
           tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID }}
           context-github: ${{ toJSON(github) }}
-          job-name: 'Deploy to Production'
-          change-request: '{"short_description": "Automated POC Change from GitHub Actions", "description": "Triggered automatically via GitHub Actions CI/CD pipeline."}'
+          job-name: 'request_change_approval'
+          change-request: '{"attributes": {"short_description": "Automated POC Change from GitHub Actions", "description": "Triggered automatically via GitHub Actions CI/CD pipeline."}}'
 
   deploy_to_prod:
     needs: request_change_approval
